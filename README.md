@@ -3,6 +3,10 @@
  DeathNote OS is a dark, anime inspired web simulation of a retro computer desktop
 
 
+ <img width="738" height="414" alt="images" src="https://github.com/user-attachments/assets/ed87683e-2e99-4381-badd-481639582713" />
+
+
+
  Core Features:
 
  Desktop Interface
@@ -23,3 +27,4 @@
  Devlogs: The behind the scenes
 
 
+<img width="335" height="597" alt="images" src="https://github.com/user-attachments/assets/15b8c048-ecd8-4e71-8a4e-f8fa0f56ebb0" />
