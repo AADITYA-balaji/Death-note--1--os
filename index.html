@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeathNote OS v1.0</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Space+Grotesk:wght@400;500;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* Theme Tokens */
+    body {
+      --bg-color: #030304;
+      --panel-bg: #0b0c10;
+      --card-bg: #12131a;
+      --border-color: #311111;
+      --accent-color: #b30000;
+      --accent-glow: #ff2a2a;
+      --text-color: #e0e0e0;
+      --text-muted: #757575;
+      --font-heading: 'Cinzel', serif;
+      --font-body: 'Space Grotesk', sans-serif;
+      --font-code: 'Fira Code', monospace;
+      
+      background: var(--bg-color);
+      color: var(--text-color);
+      font-family: var(--font-body);
+      height: 100vh;
+      margin: 0;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    body.l-theme {
+      --bg-color: #040814;
+      --panel-bg: #091124;
+      --card-bg: #101b33;
+      --border-color: #122f66;
+      --accent-color: #1a56db;
+      --accent-glow: #4287f5;
+      --text-color: #e2e8f0;
+      --text-muted: #64748b;
+    }
+
+    /* Desktop Environment */
+    #desktop {
+      width: 100vw;
+      height: calc(100vh - 38px);
+      position: relative;
+      background-image: radial-gradient(circle at 50% 50%, #110505 0%, #030304 80%);
+      padding: 16px;
+    }
+
+    body.l-theme #desktop {
+      background-image: radial-gradient(circle at 50% 50%, #081226 0%, #040814 80%);
+    }
+
+    /* Centered Grid Shortcuts */
+    .icon-list {
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      align-items: center;
+      gap: 32px;
+      width: 100%;
+      position: absolute;
+      top: 30px;
+      left: 0;
+      z-index: 1;
+    }
+
+    .desktop-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      color: var(--text-color);
+      cursor: pointer;
+      font-size: 11px;
+      font-family: var(--font-body);
+    }
+
+    .icon-wrapper {
+      width: 56px;
+      height: 56px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-heading);
+      font-size: 22px;
+      color: var(--accent-glow);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+      transition: all 0.2s ease;
+    }
+
+    .desktop-btn:hover .icon-wrapper {
+      border-color: var(--accent-glow);
+      transform: translateY(-4px);
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    /* Window Framing */
+    .window {
+      position: absolute;
+      width: 400px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      display: none;
+      flex-direction: column;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.8);
+    }
+
+    .window.active-window {
+      display: flex;
+    }
+
+    .window.focused {
+      border-color: var(--accent-glow);
+      box-shadow: 0 0 15px rgba(179, 0, 0, 0.2);
+    }
+
+    .titlebar {
+      background: #00000050;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: grab;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .window-title {
+      font-family: var(--font-heading);
+      font-size: 13px;
+      letter-spacing: 1px;
+      color: var(--accent-glow);
+      font-weight: 700;
+    }
+
+    .window-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .win-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      width: 20px;
+      height: 20px;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .win-btn:hover {
+      background: rgba(255,255,255,0.1);
+      color: var(--text-color);
+    }
+
+    .win-btn.close:hover {
+      background: var(--accent-color);
+      color: white;
+    }
+
+    .window-content {
+      padding: 16px;
+      font-size: 13px;
+      max-height: 340px;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    /* Inputs and Forms */
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .custom-input, .custom-select {
+      width: 100%;
+      padding: 9px 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      color: var(--text-color);
+      font-family: var(--font-body);
+      font-size: 13px;
+      outline: none;
+      box-sizing: border-box;
+    }
+
+    .custom-input:focus, .custom-select:focus {
+      border-color: var(--accent-glow);
+    }
+
+    .action-btn {
+      padding: 8px 14px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.15s;
+    }
+
+    .btn-red {
+      background: var(--accent-color);
+      color: #fff;
+    }
+
+    .btn-red:hover {
+      opacity: 0.9;
+    }
+
+    .btn-dark {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+    }
+
+    .btn-dark:hover {
+      color: var(--text-color);
+      border-color: var(--accent-glow);
+    }
+
+    /* Target Record Rows */
+    .target-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 10px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-code);
+      font-size: 12px;
+    }
+
+    .target-card.terminated {
+      border-color: var(--accent-color);
+      background: rgba(179, 0, 0, 0.05);
+    }
+
+    .target-card.terminated .name {
+      text-decoration: line-through;
+      color: var(--accent-glow);
+    }
+
+    .cause-tag {
+      font-size: 10px;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Simple Devlog Notes */
+    .dev-note {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    /* Taskbar */
+    #taskbar {
+      height: 38px;
+      background: #020203;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-size: 12px;
+      z-index: 9999;
+    }
+
+    .taskbar-clock {
+      font-family: var(--font-code);
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="desktop">
+    <!-- Centered Desktop Shortcuts -->
+    <div class="icon-list">
+      <button class="desktop-btn" onclick="openWindow('win-rules')">
+        <div class="icon-wrapper">R</div>
+        <span>Rules</span>
+      </button>
+
+      <button class="desktop-btn" onclick="openWindow('win-notebook')">
+        <div class="icon-wrapper">N</div>
+        <span>Notebook</span>
+      </button>
+
+      <button class="desktop-btn" onclick="openWindow('win-devlogs')">
+        <div class="icon-wrapper">D</div>
+        <span>Dev Logs</span>
+      </button>
+    </div>
+
+    <!-- Window: Rules -->
+    <div class="window" id="win-rules" style="top: 140px; left: 100px;">
+      <div class="titlebar">
+        <span class="window-title">Rules of Death</span>
+        <div class="window-controls">
+          <button class="win-btn close" onclick="closeWindow('win-rules')">✕</button>
+        </div>
+      </div>
+      <div class="window-content">
+        <input type="text" id="rule-search" class="custom-input" placeholder="Filter rules..." onkeyup="filterRules()" style="margin-bottom: 12px;">
+        <ul id="rules-list" style="list-style: none; padding: 0;">
+          <li style="margin-bottom: 10px;">1. The human whose name is written in this note shall die.</li>
+          <li style="margin-bottom: 10px;">2. This note will not take effect unless the writer has the person's face in mind.</li>
+          <li style="margin-bottom: 10px;">3. If cause of death is specified within 40 seconds, it will happen.</li>
+          <li style="margin-bottom: 10px;">4. If cause of death is not specified, person will die of heart attack.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Window: Notebook -->
+    <div class="window active-window focused" id="win-notebook" style="top: 140px; left: 520px;">
+      <div class="titlebar">
+        <span class="window-title">Death Note Terminal</span>
+        <div class="window-controls">
+          <button class="win-btn close" onclick="closeWindow('win-notebook')">✕</button>
+        </div>
+      </div>
+      <div class="window-content">
+        <form onsubmit="handleTargetSubmit(event)">
+          <div class="form-row">
+            <input type="text" id="target-name" class="custom-input" placeholder="Full Name..." required autocomplete="off">
+            <select id="target-cause" class="custom-select">
+              <option value="Heart Attack">Heart Attack (Default)</option>
+              <option value="Accident">Accident</option>
+              <option value="Suicide">Suicide</option>
+            </select>
+          </div>
+          <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+            <button type="submit" class="action-btn btn-red" style="flex: 1;">Write Name</button>
+            <button type="button" class="action-btn btn-dark" onclick="clearTargets()">Clear</button>
+          </div>
+        </form>
+
+        <div id="target-list"></div>
+      </div>
+    </div>
+
+    <!-- Window: Dev Logs -->
+    <div class="window" id="win-devlogs" style="top: 220px; left: 160px;">
+      <div class="titlebar">
+        <span class="window-title">Dev Logs</span>
+        <div class="window-controls">
+          <button class="win-btn close" onclick="closeWindow('win-devlogs')">✕</button>
+        </div>
+      </div>
+      <div class="window-content">
+        <div class="dev-note">
+          • Added draggable windows.
+        </div>
+        <div class="dev-note">
+          • Moved app desktop icons to the center of the screen.
+        </div>
+        <div class="dev-note">
+          • Added target death cause options and clear functionality.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Taskbar -->
+  <div id="taskbar">
+    <strong style="font-family: var(--font-heading); color: var(--accent-glow);">DEATH NOTE OS</strong>
+    <button class="action-btn btn-dark" id="theme-btn" onclick="toggleTheme()" style="padding: 3px 8px;">Mode: Kira</button>
+    <div class="taskbar-clock" id="clock">00:00:00</div>
+  </div>
+
+  <script>
+    // System State
+    let windowZIndex = 100;
+    const activeTimers = [];
+
+    // Real-time Taskbar Clock
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent = now.toLocaleTimeString();
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Window Management
+    function focusWindow(win) {
+      document.querySelectorAll('.window').forEach(w => w.classList.remove('focused'));
+      windowZIndex++;
+      win.style.zIndex = windowZIndex;
+      win.classList.add('focused');
+    }
+
+    function openWindow(id) {
+      const win = document.getElementById(id);
+      if (win) {
+        win.classList.add('active-window');
+        focusWindow(win);
+      }
+    }
+
+    function closeWindow(id) {
+      const win = document.getElementById(id);
+      if (win) win.classList.remove('active-window');
+    }
+
+    // Attach Focus Event to Windows
+    document.querySelectorAll('.window').forEach(win => {
+      win.addEventListener('mousedown', () => focusWindow(win));
+    });
+
+    // Window Dragging Logic
+    let isDragging = false;
+    let currentWin = null;
+    let startX = 0, startY = 0;
+
+    document.querySelectorAll('.titlebar').forEach(bar => {
+      bar.addEventListener('mousedown', (e) => {
+        if (e.target.classList.contains('win-btn')) return;
+        isDragging = true;
+        currentWin = bar.closest('.window');
+        startX = e.clientX - currentWin.offsetLeft;
+        startY = e.clientY - currentWin.offsetTop;
+      });
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (!isDragging || !currentWin) return;
+      currentWin.style.left = (e.clientX - startX) + 'px';
+      currentWin.style.top = (e.clientY - startY) + 'px';
+    });
+
+    document.addEventListener('mouseup', () => {
+      isDragging = false;
+      currentWin = null;
+    });
+
+    // Target Management
+    function handleTargetSubmit(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('target-name');
+      const causeInput = document.getElementById('target-cause');
+
+      const name = nameInput.value.trim();
+      const cause = causeInput.value;
+
+      if (!name) return;
+
+      createTargetCard(name, cause);
+      nameInput.value = '';
+    }
+
+    function createTargetCard(name, cause) {
+      const container = document.getElementById('target-list');
+      
+      const card = document.createElement('div');
+      card.className = 'target-card';
+
+      const infoDiv = document.createElement('div');
+      infoDiv.innerHTML = `
+        <div class="name">${name}</div>
+        <span class="cause-tag">Cause: ${cause}</span>
+      `;
+
+      const timerSpan = document.createElement('span');
+      timerSpan.textContent = '40s';
+      timerSpan.style.color = 'var(--accent-glow)';
+
+      card.appendChild(infoDiv);
+      card.appendChild(timerSpan);
+      container.prepend(card);
+
+      let timeLeft = 40;
+      const timer = setInterval(() => {
+        timeLeft--;
+        if (timeLeft > 0) {
+          timerSpan.textContent = timeLeft + 's';
+        } else {
+          clearInterval(timer);
+          timerSpan.textContent = 'DEAD';
+          card.classList.add('terminated');
+        }
+      }, 1000);
+
+      activeTimers.push(timer);
+    }
+
+    function clearTargets() {
+      activeTimers.forEach(t => clearInterval(t));
+      activeTimers.length = 0;
+      document.getElementById('target-list').innerHTML = '';
+    }
+
+    // Rules Search Filter
+    function filterRules() {
+      const query = document.getElementById('rule-search').value.toLowerCase();
+      const rules = document.querySelectorAll('#rules-list li');
+      
+      rules.forEach(rule => {
+        const text = rule.textContent.toLowerCase();
+        rule.style.display = text.includes(query) ? 'block' : 'none';
+      });
+    }
+
+    // Theme Switching
+    function toggleTheme() {
+      const isL = document.body.classList.toggle('l-theme');
+      document.getElementById('theme-btn').textContent = isL ? 'Mode: L' : 'Mode: Kira';
+    }
+  </script>
+</body>
+</html>
